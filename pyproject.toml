@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamtv-local"
+version = "0.1.0"
+description = "Aplicativo Windows para transmitir a tela do PC para uma Smart TV via navegador local."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "Flask>=3.0,<4",
+  "waitress>=3.0,<4",
+  "Pillow>=10,<12",
+  "mss>=9,<11",
+  "dxcam>=0.0.5; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+  "ruff>=0.5,<1",
+]
+build = ["pyinstaller>=6,<7"]
+
+[project.scripts]
+streamtv-local = "streamtv_app.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
