@@ -4,6 +4,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
 
+from .firewall import request_firewall_rule
 from .server import StreamServer, get_lan_ip
 from .settings import Settings, load_settings, save_settings
 
@@ -35,6 +36,9 @@ class StreamTvApp(tk.Tk):
         ttk.Button(main, text="Abrir local", command=lambda: webbrowser.open(self._url())).grid(
             row=1, column=1, **pad
         )
+        ttk.Button(main, text="Liberar Firewall", command=self._allow_firewall).grid(
+            row=2, column=0, columnspan=2, sticky="ew", **pad
+        )
 
         self.width_var = tk.IntVar(value=self.settings.width)
         self.height_var = tk.IntVar(value=self.settings.height)
@@ -52,26 +56,26 @@ class StreamTvApp(tk.Tk):
             ("Porta", self.port_var),
             ("Monitor", self.monitor_var),
         ]
-        for row, (label, var) in enumerate(fields, start=2):
+        for row, (label, var) in enumerate(fields, start=3):
             ttk.Label(main, text=label).grid(row=row, column=0, sticky="w", **pad)
             ttk.Entry(main, textvariable=var, width=12).grid(row=row, column=1, sticky="w", **pad)
 
-        ttk.Label(main, text="Captura").grid(row=8, column=0, sticky="w", **pad)
+        ttk.Label(main, text="Captura").grid(row=9, column=0, sticky="w", **pad)
         ttk.Combobox(
             main,
             textvariable=self.backend_var,
             values=("auto", "dxcam", "mss"),
             width=10,
             state="readonly",
-        ).grid(row=8, column=1, sticky="w", **pad)
+        ).grid(row=9, column=1, sticky="w", **pad)
 
         ttk.Button(main, text="Salvar e reiniciar transmissão", command=self._save_restart).grid(
-            row=9, column=0, columnspan=2, sticky="ew", **pad
+            row=10, column=0, columnspan=2, sticky="ew", **pad
         )
         ttk.Label(
             main,
             text="Dica: 1280x720 / 30 FPS reduz atraso; 1920x1080 melhora nitidez.",
-        ).grid(row=10, column=0, columnspan=2, sticky="w", **pad)
+        ).grid(row=11, column=0, columnspan=2, sticky="w", **pad)
 
     def _url(self) -> str:
         return f"http://{self.lan_ip}:{self.settings.port}"
@@ -91,6 +95,16 @@ class StreamTvApp(tk.Tk):
         self.server = StreamServer(lambda: self.settings)
         self.server.start()
         self.url_var.set(self._url())
+
+    def _allow_firewall(self) -> None:
+        try:
+            request_firewall_rule(self.settings.port)
+            messagebox.showinfo(
+                "StreamTV Local",
+                "Confirme o UAC do Windows. Depois teste novamente o endereço na TV.",
+            )
+        except Exception as exc:
+            messagebox.showerror("StreamTV Local", f"Não foi possível liberar o firewall: {exc}")
 
     def _save_restart(self) -> None:
         try:

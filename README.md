@@ -14,7 +14,7 @@ Aplicativo Windows para transmitir a imagem do PC para uma Smart TV usando apena
 - Windows 10 ou 11.
 - Python 3.10+ para executar pelo código-fonte.
 - PC e TV na mesma rede local.
-- Firewall do Windows liberando a porta configurada, por padrão `8080`.
+- Firewall do Windows liberando a porta configurada, por padrão `8080`. Se funcionar no PC mas não na TV, quase sempre é bloqueio do Firewall do Windows ou rede da TV diferente/isolada.
 
 ## Instalação para desenvolvimento
 
@@ -30,7 +30,7 @@ pip install -e .[dev]
 streamtv-local
 ```
 
-No PC, o app mostra o endereço para abrir na TV. Para o IP informado pelo usuário, o endereço esperado é:
+No PC, o app mostra o endereço para abrir na TV. Clique em **Liberar Firewall** no aplicativo e confirme o UAC do Windows antes de testar na TV. Para o IP informado pelo usuário, o endereço esperado é:
 
 ```text
 http://192.168.1.19:8080
@@ -55,6 +55,13 @@ pyinstaller --noconfirm --windowed --name StreamTVLocal --collect-all dxcam --co
 ```
 
 O executável será criado em `dist\StreamTVLocal\StreamTVLocal.exe`.
+
+## Se abre no PC mas não na TV
+
+1. No aplicativo, clique em **Liberar Firewall** e aceite a janela de administrador do Windows.
+2. Confira se a TV está na mesma rede do PC, sem rede de convidados e sem isolamento de clientes no roteador.
+3. Na TV, digite o endereço completo com `http://`, por exemplo `http://192.168.1.19:8080`.
+4. Se a porta foi alterada no app, use a mesma porta no endereço da TV.
 
 ## Observações de desempenho
 
