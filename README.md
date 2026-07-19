@@ -43,7 +43,7 @@ Para menor delay:
 - Resolução: `1280x720`
 - FPS: `30`
 - Qualidade JPEG: `60` a `75`
-- Captura: `auto` ou `dxcam` em Windows com GPU NVIDIA/AMD/Intel compatível
+- Captura: `auto` é a opção recomendada: tenta `dxcam` para baixa latência e muda para `mss` automaticamente se a captura rápida falhar
 
 Para mais nitidez, use `1920x1080`, mas isso aumenta uso de rede, CPU/GPU e atraso percebido na TV.
 
@@ -62,3 +62,4 @@ O executável será criado em `dist\StreamTVLocal\StreamTVLocal.exe`.
 - Se a TV estiver no Wi-Fi, prefira rede 5 GHz.
 - Feche abas/aplicativos pesados no PC.
 - O navegador da TV pode adicionar atraso próprio; reduza resolução e qualidade se notar delay alto.
+- Se a página abrir preta ou sem imagem, use o botão **Salvar e reiniciar transmissão** com Captura `mss`, ou atualize as dependências para instalar o OpenCV usado pelo `dxcam`.

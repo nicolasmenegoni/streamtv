@@ -61,14 +61,37 @@ class DxCamCapture(ScreenCapture):
         self._camera.release()
 
 
-def create_capture(settings: Settings) -> ScreenCapture:
-    if settings.capture_backend in {"auto", "dxcam"}:
+class AutoCapture(ScreenCapture):
+    """Prefer dxcam, but switch to MSS if dxcam fails while grabbing frames."""
+
+    def __init__(self, settings: Settings):
+        self._settings = settings
+        self._capture: ScreenCapture = self._create_preferred_capture()
+
+    def _create_preferred_capture(self) -> ScreenCapture:
         try:
-            return DxCamCapture(settings)
+            return DxCamCapture(self._settings)
         except Exception:
-            if settings.capture_backend == "dxcam":
-                raise
-    return MssCapture(settings)
+            return MssCapture(self._settings)
+
+    def grab(self) -> Image.Image:
+        try:
+            return self._capture.grab()
+        except Exception:
+            self._capture.close()
+            self._capture = MssCapture(self._settings)
+            return self._capture.grab()
+
+    def close(self) -> None:
+        self._capture.close()
+
+
+def create_capture(settings: Settings) -> ScreenCapture:
+    if settings.capture_backend == "dxcam":
+        return DxCamCapture(settings)
+    if settings.capture_backend == "mss":
+        return MssCapture(settings)
+    return AutoCapture(settings)
 
 
 def encode_jpeg(image: Image.Image, settings: Settings) -> bytes:
@@ -87,7 +110,8 @@ def mjpeg_frames(settings: Settings) -> Iterator[bytes]:
             start = time.perf_counter()
             try:
                 payload = encode_jpeg(capture.grab(), settings)
-            except RuntimeError:
+            except Exception:
+                time.sleep(0.25)
                 continue
             yield (
                 b"--" + BOUNDARY + b"\r\n"
